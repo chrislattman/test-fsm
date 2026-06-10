@@ -1,0 +1,10 @@
+[package]
+name = "test-fsm"
+version = "0.1.0"
+edition = "2024"
+
+[[bin]]
+name = "fsm"
+path = "fsm.rs"
+
+[dependencies]
