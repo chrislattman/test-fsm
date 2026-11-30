@@ -74,9 +74,18 @@ int main(void) {
     printf("Initial state: %s\n", state_to_string(light.state));
     last_tick = monotonic_ms();
     while (1) {
-        if (monotonic_ms() - last_tick >= 1000) {
+        uint64_t now = monotonic_ms();
+        if (now - last_tick >= 1000) {
             last_tick += 1000;
             traffic_light_tick(&light);
+        } else {
+            // Sleep until the next tick instead of spinning at 100% CPU
+            uint64_t wait_ms = last_tick + 1000 - now;
+            struct timespec wait = {
+                .tv_sec = (time_t)(wait_ms / 1000),
+                .tv_nsec = (long)(wait_ms % 1000) * 1000000L,
+            };
+            nanosleep(&wait, NULL);
         }
     }
 

@@ -1,4 +1,5 @@
 use std::marker::PhantomData;
+use std::thread;
 use std::time::{Duration, Instant};
 
 struct Red;
@@ -107,10 +108,17 @@ fn main() {
     println!("Initial state: {}", light.display());
 
     loop {
-        if state_timer.elapsed() >= light.duration() {
-            state_timer = Instant::now();
+        let deadline = state_timer + light.duration();
+        let now = Instant::now();
+        if now >= deadline {
+            // Advance by exactly the state's duration (resetting to
+            // Instant::now() would add each wake-up delay as drift)
+            state_timer = deadline;
             light = light.next();
             println!("Transitioned to: {}", light.display());
+        } else {
+            // Sleep until the deadline instead of spinning at 100% CPU
+            thread::sleep(deadline - now);
         }
     }
 }
